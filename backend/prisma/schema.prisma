@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               Int           @id @default(autoincrement())
+  name             String
+  email            String        @unique
+  passwordHash     String
+  role             String        @default("USER")
+  availableBalance Float         @default(0)
+  walletAddress    String?
+  walletType       String?
+  createdAt        DateTime      @default(now())
+
+  deposits         Deposit[]
+  withdrawals      Withdrawal[]
+  purchases        Purchase[]
+  transactions     Transaction[]
+  securityLogs     SecurityLog[]
+}
+
+model Deposit {
+  id          Int       @id @default(autoincrement())
+  amount      Float
+  method      String    @default("MANUAL")
+  token       String?
+  txHash      String?
+  proofUrl    String?
+  note        String?
+  status      String    @default("PENDING")
+  approvedAt  DateTime?
+  rejectedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  userId      Int
+  user        User      @relation(fields: [userId], references: [id])
+}
+
+model Withdrawal {
+  id               Int       @id @default(autoincrement())
+  amount           Float
+  method           String    @default("MANUAL")
+  destination      String?
+  walletAddress    String?
+  bankAccountName  String?
+  bankAccountNo    String?
+  bankName         String?
+  note             String?
+  status           String    @default("PENDING")
+  approvedAt       DateTime?
+  rejectedAt       DateTime?
+  createdAt        DateTime  @default(now())
+  userId           Int
+  user             User      @relation(fields: [userId], references: [id])
+}
+
+model Product {
+  id          Int        @id @default(autoincrement())
+  name        String
+  description String
+  duration    String
+  price       Float
+  status      String     @default("ACTIVE")
+  createdAt   DateTime   @default(now())
+
+  purchases   Purchase[]
+}
+
+model Purchase {
+  id                  Int       @id @default(autoincrement())
+  amountPaid          Float
+  productNameSnapshot String
+  durationSnapshot    String
+  status              String    @default("COMPLETED")
+  startDate           DateTime  @default(now())
+  endDate             DateTime?
+  createdAt           DateTime  @default(now())
+  userId              Int
+  productId           Int
+
+  user                User      @relation(fields: [userId], references: [id])
+  product             Product   @relation(fields: [productId], references: [id])
+}
+
+model Transaction {
+  id          Int       @id @default(autoincrement())
+  type        String
+  amount      Float
+  status      String
+  description String?
+  createdAt   DateTime  @default(now())
+  userId      Int
+  user        User      @relation(fields: [userId], references: [id])
+}
+
+model SecurityLog {
+  id         Int       @id @default(autoincrement())
+  ipAddress  String
+  deviceInfo String
+  loginTime  DateTime  @default(now())
+  createdAt  DateTime  @default(now())
+  userId     Int
+  user       User      @relation(fields: [userId], references: [id])
+}
